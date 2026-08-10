@@ -1,0 +1,5575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>Ma Ville 3D ULTIMATE 2.0</title>
+
+<style>
+
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ font-family:Arial,Helvetica,sans-serif;
+ background:#72c8e8;
+ touch-action:none;
+}
+
+canvas{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:1;
+}
+
+button{
+ font-family:Arial,Helvetica,sans-serif;
+ cursor:pointer;
+}
+
+#top{
+ position:fixed;
+ z-index:50;
+ top:0;
+ left:0;
+ right:0;
+ height:70px;
+
+ display:flex;
+ align-items:center;
+ justify-content:space-around;
+
+ background:rgba(12,18,25,.96);
+ color:white;
+
+ box-shadow:
+ 0 4px 20px rgba(0,0,0,.45);
+}
+
+.stat{
+ min-width:55px;
+ text-align:center;
+ font-size:10px;
+}
+
+.statIcon{
+ display:block;
+ font-size:16px;
+}
+
+.statValue{
+ display:block;
+ margin-top:2px;
+ font-size:14px;
+ font-weight:bold;
+}
+
+#cityName{
+ position:fixed;
+ z-index:50;
+
+ top:82px;
+ left:10px;
+
+ padding:10px 15px;
+
+ border-radius:15px;
+
+ background:rgba(255,255,255,.96);
+ color:#17212b;
+
+ font-size:13px;
+ font-weight:bold;
+
+ box-shadow:0 4px 15px #0005;
+}
+
+#income{
+ position:fixed;
+ z-index:50;
+
+ top:82px;
+ right:10px;
+
+ padding:10px 15px;
+
+ border-radius:15px;
+
+ background:#0b8747;
+ color:white;
+
+ font-size:13px;
+ font-weight:bold;
+
+ box-shadow:0 4px 15px #0005;
+}
+
+#buttons{
+ position:fixed;
+ z-index:60;
+
+ right:10px;
+ bottom:12px;
+
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+
+.action{
+ width:55px;
+ height:55px;
+
+ border:0;
+ border-radius:17px;
+
+ background:rgba(255,255,255,.96);
+
+ font-size:22px;
+
+ box-shadow:
+ 0 5px 15px rgba(0,0,0,.4);
+
+ transition:.12s;
+}
+
+.action:active{
+ transform:scale(.88);
+}
+
+#services{
+ position:fixed;
+ z-index:40;
+
+ left:10px;
+ bottom:10px;
+
+ padding:10px 13px;
+
+ border-radius:15px;
+
+ background:rgba(15,27,35,.9);
+ color:white;
+
+ font-size:10px;
+ line-height:1.65;
+
+ box-shadow:0 4px 15px #0006;
+}
+
+#side{
+ position:fixed;
+ z-index:100;
+
+ top:70px;
+ left:0;
+ bottom:0;
+
+ width:285px;
+
+ padding:13px;
+
+ overflow:auto;
+
+ background:rgba(16,25,32,.98);
+ color:white;
+
+ transform:translateX(-110%);
+ transition:.25s;
+
+ box-shadow:5px 0 25px #0008;
+}
+
+#side.open{
+ transform:translateX(0);
+}
+
+.sideTitle{
+ font-size:21px;
+ font-weight:bold;
+ margin-bottom:13px;
+}
+
+.sideSub{
+ color:#aebbc4;
+ font-size:11px;
+ margin-bottom:12px;
+}
+
+.sideBtn{
+ width:100%;
+
+ padding:14px;
+
+ margin:4px 0;
+
+ border:0;
+ border-radius:12px;
+
+ background:#304351;
+ color:white;
+
+ text-align:left;
+
+ font-weight:bold;
+ font-size:14px;
+}
+
+.sideBtn:active{
+ background:#4a6272;
+}
+
+#buildMenu{
+ position:fixed;
+
+ z-index:200;
+
+ display:none;
+
+ width:270px;
+ max-height:75vh;
+
+ overflow:auto;
+
+ padding:10px;
+
+ border-radius:18px;
+
+ background:white;
+
+ color:#17212b;
+
+ box-shadow:
+ 0 10px 40px rgba(0,0,0,.65);
+}
+
+#buildHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+
+ margin:3px 4px 9px;
+
+ font-weight:bold;
+ font-size:17px;
+}
+
+.close{
+ width:31px;
+ height:31px;
+
+ border:0;
+ border-radius:50%;
+
+ background:#e53935;
+ color:white;
+
+ font-size:18px;
+ font-weight:bold;
+}
+
+.build{
+ width:100%;
+
+ padding:11px;
+
+ margin:3px 0;
+
+ border:0;
+
+ border-radius:11px;
+
+ background:#edf2f5;
+
+ color:#17212b;
+
+ text-align:left;
+
+ font-weight:bold;
+}
+
+.build:active{
+ background:#d6e0e6;
+}
+
+.build small{
+ display:block;
+ margin-top:4px;
+
+ color:#56636d;
+
+ font-size:10px;
+}
+
+.price{
+ color:#087b43;
+}
+
+#panel,
+#passPanel,
+#freePanel{
+ position:fixed;
+
+ z-index:250;
+
+ display:none;
+
+ left:50%;
+ top:50%;
+
+ transform:translate(-50%,-50%);
+
+ width:min(94%,470px);
+
+ max-height:90vh;
+
+ overflow:auto;
+
+ border-radius:21px;
+
+ box-shadow:
+ 0 12px 50px rgba(0,0,0,.7);
+}
+
+#panel,
+#freePanel{
+ background:#fff;
+ color:#17212b;
+ padding:18px;
+}
+
+#passPanel{
+ background:#182238;
+ color:white;
+ padding:18px;
+}
+
+.panelHeader{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:12px;
+}
+
+.panelHeader h2{
+ margin:0;
+}
+
+.card{
+ background:#edf2f5;
+ border-radius:14px;
+ padding:12px;
+ margin:7px 0;
+}
+
+.cardDark{
+ background:#293750;
+ color:white;
+ border-radius:14px;
+ padding:12px;
+ margin:7px 0;
+}
+
+.productionCard{
+ position:relative;
+
+ background:#edf2f5;
+
+ border-radius:15px;
+
+ padding:13px;
+
+ margin:8px 0;
+}
+
+.productionTitle{
+ font-size:15px;
+ font-weight:bold;
+}
+
+.productionStatus{
+ margin-top:4px;
+ font-size:11px;
+ color:#596772;
+}
+
+.progress{
+ height:15px;
+
+ margin-top:8px;
+
+ overflow:hidden;
+
+ background:#cbd4d9;
+
+ border-radius:10px;
+}
+
+.progressFill{
+ height:100%;
+
+ width:0%;
+
+ background:
+ linear-gradient(
+  90deg,
+  #21c55d,
+  #0794e8
+ );
+
+ transition:.15s;
+}
+
+.productionButton{
+ margin-top:8px;
+
+ border:0;
+
+ border-radius:10px;
+
+ padding:9px 12px;
+
+ background:#287fe3;
+ color:white;
+
+ font-weight:bold;
+}
+
+.queueItem{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+
+ padding:9px;
+
+ margin:4px 0;
+
+ background:#e9eef1;
+
+ border-radius:10px;
+
+ font-size:12px;
+}
+
+.queueNumber{
+ width:26px;
+ height:26px;
+
+ display:flex;
+ align-items:center;
+ justify-content:center;
+
+ border-radius:50%;
+
+ background:#263a4a;
+ color:white;
+
+ font-weight:bold;
+}
+
+.queueRemove{
+ border:0;
+
+ background:#e74c3c;
+ color:white;
+
+ border-radius:7px;
+
+ padding:5px 8px;
+}
+
+.slotBuy{
+ width:100%;
+
+ padding:12px;
+
+ border:0;
+
+ border-radius:11px;
+
+ background:#16a05a;
+
+ color:white;
+
+ font-weight:bold;
+
+ margin-top:7px;
+}
+
+.slotBuy:active{
+ transform:scale(.98);
+}
+
+.resource{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+
+ padding:11px;
+
+ margin:6px 0;
+
+ border-radius:12px;
+
+ background:#eef2f4;
+}
+
+.resource b{
+ font-size:17px;
+}
+
+#message{
+ position:fixed;
+
+ z-index:500;
+
+ top:78px;
+ left:50%;
+
+ transform:
+ translate(-50%,-15px);
+
+ opacity:0;
+
+ pointer-events:none;
+
+ background:#20272d;
+ color:white;
+
+ padding:10px 17px;
+
+ border-radius:20px;
+
+ box-shadow:0 4px 15px #0007;
+
+ transition:.22s;
+
+ white-space:nowrap;
+
+ font-size:12px;
+}
+
+#message.show{
+ opacity:1;
+
+ transform:
+ translate(-50%,0);
+}
+
+.levelBox{
+ padding:13px;
+
+ border-radius:14px;
+
+ background:#edf2f5;
+}
+
+.xpBar{
+ height:20px;
+
+ margin-top:8px;
+
+ overflow:hidden;
+
+ border-radius:12px;
+
+ background:#303b52;
+}
+
+.xpFill{
+ height:100%;
+
+ width:0%;
+
+ background:
+ linear-gradient(
+  90deg,
+  #ffd43b,
+  #ff8c00
+ );
+}
+
+.reward{
+ padding:10px;
+
+ margin:5px 0;
+
+ border-radius:10px;
+
+ background:#293650;
+ color:white;
+}
+
+.locked{
+ background:#b72f2f!important;
+ color:white!important;
+}
+
+.warning{
+ background:#fff2cc;
+ color:#775700;
+
+ padding:10px;
+
+ border-radius:10px;
+
+ font-size:12px;
+
+ margin:8px 0;
+}
+
+.good{
+ background:#dff7e7;
+ color:#16713c;
+
+ padding:10px;
+
+ border-radius:10px;
+
+ font-size:12px;
+
+ margin:8px 0;
+}
+
+.empty{
+ text-align:center;
+
+ padding:18px;
+
+ color:#6d7880;
+
+ font-size:12px;
+}
+
+@media(max-width:600px){
+
+ #top{
+  height:64px;
+ }
+
+ #side{
+  top:64px;
+  width:275px;
+ }
+
+ .stat{
+  min-width:42px;
+ }
+
+ .statIcon{
+  font-size:13px;
+ }
+
+ .statValue{
+  font-size:11px;
+ }
+
+ #services{
+  font-size:8px;
+  padding:8px;
+ }
+
+ #buildMenu{
+  width:255px;
+ }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     INTERFACE
+===================================================== -->
+
+<div id="top">
+
+ <div class="stat">
+  <span class="statIcon">💰</span>
+  <span class="statValue" id="money">10 000 €</span>
+ </div>
+
+ <div class="stat">
+  <span class="statIcon">👥</span>
+  <span class="statValue" id="population">0</span>
+ </div>
+
+ <div class="stat">
+  <span class="statIcon">😊</span>
+  <span class="statValue" id="happiness">100%</span>
+ </div>
+
+ <div class="stat">
+  <span class="statIcon">💧</span>
+  <span class="statValue" id="water">0/0</span>
+ </div>
+
+ <div class="stat">
+  <span class="statIcon">⚡</span>
+  <span class="statValue" id="electricity">0/0</span>
+ </div>
+
+ <div class="stat">
+  <span class="statIcon">⭐</span>
+  <span class="statValue" id="cityLevel">1</span>
+ </div>
+
+</div>
+
+<div id="cityName">
+ 🌱 Ville 5×5
+</div>
+
+<div id="income">
+ +0 €/s
+</div>
+
+<!-- =====================================================
+     BOUTONS
+===================================================== -->
+
+<div id="buttons">
+
+ <button class="action" id="menuBtn">
+  ☰
+ </button>
+
+ <button class="action" id="zoomIn">
+  🔍
+ </button>
+
+ <button class="action" id="zoomOut">
+  🔎
+ </button>
+
+ <button class="action" id="expand">
+  🗺️
+ </button>
+
+ <button class="action" id="pass">
+  🎫
+ </button>
+
+ <button class="action" id="save">
+  💾
+ </button>
+
+</div>
+
+<!-- =====================================================
+     SERVICES
+===================================================== -->
+
+<div id="services">
+
+ 🏠 Maisons :
+ <b id="houses">0</b><br>
+
+ 🏫 Écoles :
+ <b id="schools">0</b><br>
+
+ 👮 Police :
+ <b id="police">0</b><br>
+
+ 🚒 Pompiers :
+ <b id="fire">0</b><br>
+
+ 🏥 Santé :
+ <b id="health">0</b><br>
+
+ 🛒 Supermarchés :
+ <b id="shops">0</b><br>
+
+ 📡 Wi-Fi :
+ <b id="wifi">0</b>
+
+</div>
+
+<!-- =====================================================
+     MENU
+===================================================== -->
+
+<div id="side">
+
+ <div class="sideTitle">
+  🏙️ MA VILLE
+ </div>
+
+ <div class="sideSub">
+  Ma Ville 3D ULTIMATE 2.0
+ </div>
+
+ <button class="sideBtn"
+ onclick="openResources()">
+  📦 Ressources
+ </button>
+
+ <button class="sideBtn"
+ onclick="openMine()">
+  ⛏️ Mine
+ </button>
+
+ <button class="sideBtn"
+ onclick="openFarm()">
+  🌾 Ferme
+ </button>
+
+ <button class="sideBtn"
+ onclick="openFree()">
+  🎁 Bâtiments gratuits
+ </button>
+
+ <button class="sideBtn"
+ onclick="openCityLevel()">
+  ⭐ Niveau de ville
+ </button>
+
+ <button class="sideBtn"
+ onclick="openPass()">
+  🎫 Pass de la ville
+ </button>
+
+ <button class="sideBtn"
+ onclick="openStatistics()">
+  📊 Statistiques
+ </button>
+
+ <button class="sideBtn"
+ onclick="saveGame()">
+  💾 Sauvegarder
+ </button>
+
+ <button class="sideBtn"
+ onclick="newCity()">
+  🆕 Nouvelle ville
+ </button>
+
+ <button class="sideBtn"
+ onclick="toggleSide()">
+  ❌ Fermer
+ </button>
+
+</div>
+
+<div id="buildMenu"></div>
+
+<div id="panel"></div>
+
+<div id="passPanel"></div>
+
+<div id="freePanel"></div>
+
+<div id="message"></div>
+
+<!-- =====================================================
+     THREE.JS
+===================================================== -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+/* =====================================================
+   OUTILS
+===================================================== */
+
+function id(name){
+ return document.getElementById(name);
+}
+
+function clamp(v,min,max){
+ return Math.max(min,Math.min(max,v));
+}
+
+function randomInt(min,max){
+ return Math.floor(
+  Math.random()*(max-min+1)
+ )+min;
+}
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+let argent=10000;
+
+let tailleVille=5;
+
+let population=0;
+
+let bonheur=100;
+
+let revenuParSeconde=0;
+
+let eauProduite=0;
+let eauDemandee=0;
+
+let electriciteProduite=0;
+let electriciteDemandee=0;
+
+let xpVille=0;
+let niveauVille=1;
+
+let xpPass=0;
+
+let debutPass=Date.now();
+
+/* =====================================================
+   RESSOURCES
+===================================================== */
+
+const ressources={
+
+ pierre:0,
+
+ cuivre:0,
+
+ fer:0,
+
+ cereales:0,
+
+ lait:0,
+
+ legumes:0
+
+};
+
+/* =====================================================
+   GRATUITS
+===================================================== */
+
+const gratuits={
+
+ arbre:5,
+
+ ecole:0,
+
+ pompierPetit:0,
+
+ policePetit:0,
+
+ clinique:0,
+
+ chateauEau:0,
+
+ eolienne:0,
+
+ supermarche:0
+
+};
+
+/* =====================================================
+   EMPLACEMENTS PRODUCTION
+===================================================== */
+
+const productionSlots={
+
+ mine:[
+  {busy:false},
+  {busy:false},
+  {busy:false}
+ ],
+
+ ferme:[
+  {busy:false},
+  {busy:false},
+  {busy:false}
+ ]
+
+};
+
+const productionMaxSlots={
+
+ mine:8,
+
+ ferme:8
+
+};
+
+/* =====================================================
+   FILES
+===================================================== */
+
+const productionQueues={
+
+ mine:[],
+
+ ferme:[]
+
+};
+
+/* =====================================================
+   PRODUCTION
+===================================================== */
+
+const productions={
+
+ mine:[
+
+  {
+   nom:"🪨 Pierre",
+   type:"pierre",
+   temps:60000
+  },
+
+  {
+   nom:"🟠 Cuivre",
+   type:"cuivre",
+   temps:120000
+  },
+
+  {
+   nom:"⚙️ Fer",
+   type:"fer",
+   temps:180000
+  }
+
+ ],
+
+ ferme:[
+
+  {
+   nom:"🌾 Céréales",
+   type:"cereales",
+   temps:120000
+  },
+
+  {
+   nom:"🥛 Lait",
+   type:"lait",
+   temps:60000
+  },
+
+  {
+   nom:"🥕 Légumes",
+   type:"legumes",
+   temps:90000
+  }
+
+ ]
+
+};
+
+/* =====================================================
+   PRIX
+===================================================== */
+
+const prix={
+
+ maisonPierre:300,
+
+ maisonBois:350,
+
+ maisonModerne:500,
+
+ route:80,
+
+ commerce:500,
+
+ usine:700,
+
+ ecole:900,
+
+ pompierPetit:1000,
+
+ pompierGrand:1800,
+
+ policePetit:1000,
+
+ policeGrand:1900,
+
+ clinique:1200,
+
+ hopital:2300,
+
+ supermarche:800,
+
+ chateauEau:900,
+
+ stationPompage:1700,
+
+ eolienne:1000,
+
+ barrage:2200,
+
+ wifiPetit:500,
+
+ wifiGrand:1000,
+
+ chene:80,
+
+ bouleau:80,
+
+ pin:100
+
+};
+
+/* =====================================================
+   MATÉRIAUX
+===================================================== */
+
+const materiaux={
+
+ maisonPierre:{
+  pierre:2
+ },
+
+ maisonBois:{
+  pierre:1
+ },
+
+ maisonModerne:{
+  pierre:2,
+  fer:2
+ },
+
+ commerce:{
+  pierre:3
+ },
+
+ usine:{
+  pierre:4,
+  fer:3
+ },
+
+ ecole:{
+  pierre:4,
+  fer:1
+ },
+
+ pompierPetit:{
+  pierre:4,
+  fer:2
+ },
+
+ pompierGrand:{
+  pierre:7,
+  fer:4
+ },
+
+ policePetit:{
+  pierre:4,
+  fer:2
+ },
+
+ policeGrand:{
+  pierre:7,
+  fer:4
+ },
+
+ clinique:{
+  pierre:5,
+  fer:3
+ },
+
+ hopital:{
+  pierre:8,
+  fer:5
+ },
+
+ supermarche:{
+  pierre:5,
+  fer:2
+ },
+
+ chateauEau:{
+  pierre:4,
+  fer:2
+ },
+
+ stationPompage:{
+  pierre:6,
+  fer:4
+ },
+
+ eolienne:{
+  pierre:2,
+  fer:4
+ },
+
+ barrage:{
+  pierre:10,
+  fer:6
+ },
+
+ wifiPetit:{
+  pierre:2,
+  cuivre:2
+ },
+
+ wifiGrand:{
+  pierre:3,
+  cuivre:4
+ }
+
+};
+
+/* =====================================================
+   THREE SCENE
+===================================================== */
+
+const scene=new THREE.Scene();
+
+scene.background=
+ new THREE.Color(0x72c8e8);
+
+scene.fog=
+ new THREE.Fog(
+  0x72c8e8,
+  25,
+  75
+ );
+
+/* =====================================================
+   CAMERA
+===================================================== */
+
+const camera=
+ new THREE.PerspectiveCamera(
+  50,
+  innerWidth/innerHeight,
+  .1,
+  1000
+ );
+
+let cameraDistance=17;
+
+let cameraAngle=Math.PI/4;
+
+let cameraHeight=10;
+
+camera.position.set(
+ 12,
+ 10,
+ 12
+);
+
+/* =====================================================
+   RENDERER
+===================================================== */
+
+const renderer=
+ new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+ });
+
+renderer.setPixelRatio(
+ Math.min(
+  window.devicePixelRatio||1,
+  2
+ )
+);
+
+renderer.setSize(
+ innerWidth,
+ innerHeight
+);
+
+renderer.shadowMap.enabled=true;
+
+renderer.shadowMap.type=
+ THREE.PCFSoftShadowMap;
+
+renderer.outputEncoding=
+ THREE.sRGBEncoding;
+
+document.body.appendChild(
+ renderer.domElement
+);
+
+/* =====================================================
+   LUMIÈRES
+===================================================== */
+
+const hemi=
+ new THREE.HemisphereLight(
+  0xffffff,
+  0x355b38,
+  2.2
+ );
+
+scene.add(hemi);
+
+const sun=
+ new THREE.DirectionalLight(
+  0xffffff,
+  3
+ );
+
+sun.position.set(
+  15,
+  30,
+  12
+ );
+
+sun.castShadow=true;
+
+sun.shadow.mapSize.width=2048;
+
+sun.shadow.mapSize.height=2048;
+
+sun.shadow.camera.left=-35;
+sun.shadow.camera.right=35;
+sun.shadow.camera.top=35;
+sun.shadow.camera.bottom=-35;
+
+scene.add(sun);
+
+/* =====================================================
+   SOLE
+===================================================== */
+
+const ground=
+ new THREE.Mesh(
+  new THREE.PlaneGeometry(
+   70,
+   70
+  ),
+  new THREE.MeshStandardMaterial({
+   color:0x4d984e,
+   roughness:1
+  })
+ );
+
+ground.rotation.x=
+ -Math.PI/2;
+
+ground.receiveShadow=true;
+
+scene.add(ground);
+
+/* =====================================================
+   EAU DÉCORATIVE
+===================================================== */
+
+const water=
+ new THREE.Mesh(
+  new THREE.PlaneGeometry(
+   70,
+   7
+  ),
+  new THREE.MeshStandardMaterial({
+   color:0x249bd0,
+   roughness:.2,
+   metalness:.05
+  })
+ );
+
+water.rotation.x=
+ -Math.PI/2;
+
+water.position.set(
+ 0,
+ .012,
+ 30
+ );
+
+scene.add(water);
+
+/* =====================================================
+   GRILLE
+===================================================== */
+
+const grid=
+ new THREE.GridHelper(
+  20,
+  20,
+  0x163d27,
+  0x71c978
+ );
+
+grid.position.y=.055;
+
+scene.add(grid);
+
+/* =====================================================
+   CASES
+===================================================== */
+
+const cases=[];
+
+for(let z=0;z<20;z++){
+
+ for(let x=0;x<20;x++){
+
+  const material=
+   new THREE.MeshStandardMaterial({
+
+    color:
+     x<tailleVille&&z<tailleVille
+     ?0x54d16a
+     :0xd52e2e,
+
+    transparent:true,
+
+    opacity:.38,
+
+    roughness:.9
+
+   });
+
+  const c=
+   new THREE.Mesh(
+    new THREE.BoxGeometry(
+     .94,
+     .06,
+     .94
+    ),
+    material
+   );
+
+  c.position.set(
+   x-9.5,
+   .08,
+   z-9.5
+  );
+
+  c.userData={
+
+   x:x,
+
+   z:z,
+
+   type:"vide",
+
+   objet:null,
+
+   habitants:0
+
+  };
+
+  scene.add(c);
+
+  cases.push(c);
+ }
+}
+
+/* =====================================================
+   ARBRES DÉCORATIFS
+===================================================== */
+
+function arbreDecor(x,z,scale=1){
+
+ const g=
+  new THREE.Group();
+
+ const trunk=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .09,
+    .14,
+    .7,
+    8
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x694329
+   })
+  );
+
+ trunk.position.y=.35;
+
+ trunk.castShadow=true;
+
+ const crown1=
+  new THREE.Mesh(
+   new THREE.SphereGeometry(
+    .48,
+    16,
+    12
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x237b3e
+   })
+  );
+
+ crown1.position.y=.82;
+
+ crown1.castShadow=true;
+
+ const crown2=
+  new THREE.Mesh(
+   new THREE.SphereGeometry(
+    .34,
+    14,
+    10
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x31974a
+   })
+  );
+
+ crown2.position.set(
+  .22,
+  1.08,
+  .02
+ );
+
+ crown2.castShadow=true;
+
+ g.add(
+  trunk,
+  crown1,
+  crown2
+ );
+
+ g.position.set(
+  x,
+  0,
+  z
+ );
+
+ g.scale.setScalar(
+  scale
+ );
+
+ scene.add(g);
+}
+
+[
+ [-8,-7,1],
+ [-7,-8,.8],
+ [8,-7,1.2],
+ [7,8,1],
+ [-8,8,.9],
+ [8,5,.7],
+ [-8,3,1],
+ [-7,7,.8],
+ [7,-2,.9],
+ [-5,-8,.8],
+ [8,-8,.9]
+].forEach(
+ a=>arbreDecor(
+  a[0],
+  a[1],
+  a[2]
+ )
+);
+
+/* =====================================================
+   CRÉATION MAISON PIERRE
+===================================================== */
+
+function maisonPierre(){
+
+ const g=
+  new THREE.Group();
+
+ const base=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .72,
+    .72,
+    .72
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xa9a69f,
+    roughness:.8
+   })
+  );
+
+ base.position.y=.38;
+
+ const roof=
+  new THREE.Mesh(
+   new THREE.ConeGeometry(
+    .56,
+    .45,
+    4
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x55585d
+   })
+  );
+
+ roof.position.y=.96;
+
+ roof.rotation.y=
+  Math.PI/4;
+
+ const door=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .14,
+    .3,
+    .04
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x54362c
+   })
+  );
+
+ door.position.set(
+  0,
+  .2,
+  -.38
+ );
+
+ const window1=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .2,
+    .18,
+    .025
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x4dbfe5,
+    emissive:0x073d52,
+    emissiveIntensity:.15
+   })
+  );
+
+ window1.position.set(
+  -.23,
+  .48,
+  -.38
+ );
+
+ const window2=
+  window1.clone();
+
+ window2.position.x=.23;
+
+ g.add(
+  base,
+  roof,
+  door,
+  window1,
+  window2
+ );
+
+ return g;
+}
+
+/* =====================================================
+   MAISON BOIS
+===================================================== */
+
+function maisonBois(){
+
+ const g=
+  new THREE.Group();
+
+ const base=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .74,
+    .7,
+    .72
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x9b6038
+   })
+  );
+
+ base.position.y=.37;
+
+ const roof=
+  new THREE.Mesh(
+   new THREE.ConeGeometry(
+    .57,
+    .45,
+    4
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x613b2c
+   })
+  );
+
+ roof.position.y=.94;
+
+ roof.rotation.y=
+  Math.PI/4;
+
+ const chimney=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .13,
+    .38,
+    .13
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x50362e
+   })
+  );
+
+ chimney.position.set(
+  .24,
+  1.08,
+  .12
+ );
+
+ const door=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .14,
+    .29,
+    .035
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x3d281f
+   })
+  );
+
+ door.position.set(
+  0,
+  .19,
+  -.38
+ );
+
+ g.add(
+  base,
+  roof,
+  chimney,
+  door
+ );
+
+ return g;
+}
+
+/* =====================================================
+   MAISON MODERNE
+===================================================== */
+
+function maisonModerne(){
+
+ const g=
+  new THREE.Group();
+
+ const base=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .84,
+    .76,
+    .72
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xe7e9e7,
+    roughness:.5
+   })
+  );
+
+ base.position.y=.39;
+
+ const roof=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .9,
+    .08,
+    .78
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x30353a
+   })
+  );
+
+ roof.position.y=.82;
+
+ const glass=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .52,
+    .3,
+    .025
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x43bde4,
+    metalness:.2,
+    roughness:.08
+   })
+  );
+
+ glass.position.set(
+  0,
+  .48,
+  -.37
+ );
+
+ const sideGlass=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .025,
+    .3,
+    .42
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x43bde4,
+    metalness:.2,
+    roughness:.08
+   })
+  );
+
+ sideGlass.position.set(
+  .43,
+  .48,
+  .05
+ );
+
+ g.add(
+  base,
+  roof,
+  glass,
+  sideGlass
+ );
+
+ return g;
+}
+
+/* =====================================================
+   BÂTIMENT GÉNÉRIQUE AMÉLIORÉ
+===================================================== */
+
+function building(color,height=.7){
+
+ const g=
+  new THREE.Group();
+
+ const base=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .82,
+    height,
+    .72
+   ),
+   new THREE.MeshStandardMaterial({
+    color:color,
+    roughness:.7
+   })
+  );
+
+ base.position.y=
+  height/2;
+
+ const roof=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .9,
+    .08,
+    .8
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xdedede
+   })
+  );
+
+ roof.position.y=
+  height+.04;
+
+ g.add(
+  base,
+  roof
+ );
+
+ return g;
+}
+
+/* =====================================================
+   COMMERCE
+===================================================== */
+
+function commerce(){
+
+ const g=
+  building(
+   0xe3b82e,
+   .7
+  );
+
+ const awning=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .65,
+    .1,
+    .08
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff
+   })
+  );
+
+ awning.position.set(
+  0,
+  .6,
+  -.41
+ );
+
+ const glass=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .55,
+    .3,
+    .03
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x4abce0
+   })
+  );
+
+ glass.position.set(
+  0,
+  .35,
+  -.41
+ );
+
+ g.add(
+  awning,
+  glass
+ );
+
+ return g;
+}
+
+/* =====================================================
+   USINE
+===================================================== */
+
+function usine(){
+
+ const g=
+  building(
+   0x727b82,
+   .85
+  );
+
+ const chimney=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .09,
+    .12,
+    .8,
+    10
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x55595d
+   })
+  );
+
+ chimney.position.set(
+  .27,
+  1.2,
+  .08
+ );
+
+ const tank=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .16,
+    .16,
+    .3,
+    16
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x969da2
+   })
+  );
+
+ tank.position.set(
+  -.25,
+  1,
+  .12
+ );
+
+ g.add(
+  chimney,
+  tank
+ );
+
+ return g;
+}
+
+/* =====================================================
+   POMPIERS
+===================================================== */
+
+function casernePompiers(grand=false){
+
+ const g=
+  building(
+   grand?0xb82028:0xd8383d,
+   grand?.95:.72
+  );
+
+ const garage=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .3,
+    .37,
+    .04
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x1c2329
+   })
+  );
+
+ garage.position.set(
+  0,
+  .25,
+  -.39
+ );
+
+ const tower=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .17,
+    .52,
+    .17
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff
+   })
+  );
+
+ tower.position.set(
+  .27,
+  .85,
+  .06
+ );
+
+ const siren=
+  new THREE.Mesh(
+   new THREE.SphereGeometry(
+    .07,
+    10,
+    8
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x1677ff,
+    emissive:0x1020aa,
+    emissiveIntensity:.5
+   })
+  );
+
+ siren.position.set(
+  .27,
+  1.16,
+  .06
+ );
+
+ g.add(
+  garage,
+  tower,
+  siren
+ );
+
+ return g;
+}
+
+/* =====================================================
+   POLICE
+===================================================== */
+
+function police(grand=false){
+
+ const g=
+  building(
+   grand?0x263b8c:0x3854a7,
+   grand?.92:.72
+  );
+
+ const sign=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .48,
+    .13,
+    .04
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff
+   })
+  );
+
+ sign.position.set(
+  0,
+  .56,
+  -.39
+ );
+
+ const light=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .22,
+    .08,
+    .05
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x2b8cff,
+    emissive:0x092d8a
+   })
+  );
+
+ light.position.set(
+  0,
+  .74,
+  -.4
+ );
+
+ g.add(
+  sign,
+  light
+ );
+
+ return g;
+}
+
+/* =====================================================
+   ECOLE
+===================================================== */
+
+function ecole(){
+
+ const g=
+  building(
+   0x3f91e8,
+   .76
+  );
+
+ const roof=
+  new THREE.Mesh(
+   new THREE.ConeGeometry(
+    .56,
+    .27,
+    4
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xf1c535
+   })
+  );
+
+ roof.position.y=
+  1.0;
+
+ const door=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .14,
+    .3,
+    .04
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x53352c
+   })
+  );
+
+ door.position.set(
+  0,
+  .19,
+  -.39
+ );
+
+ g.add(
+  roof,
+  door
+ );
+
+ return g;
+}
+
+/* =====================================================
+   HÔPITAL
+===================================================== */
+
+function hopital(){
+
+ const g=
+  building(
+   0xf2f2f2,
+   .95
+  );
+
+ const redVertical=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .1,
+    .4,
+    .045
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xe03333
+   })
+  );
+
+ redVertical.position.set(
+  0,
+  .59,
+  -.4
+ );
+
+ const redHorizontal=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .35,
+    .1,
+    .045
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xe03333
+   })
+  );
+
+ redHorizontal.position.set(
+  0,
+  .59,
+  -.4
+ );
+
+ g.add(
+  redVertical,
+  redHorizontal
+ );
+
+ return g;
+}
+
+/* =====================================================
+   SUPERMARCHÉ
+===================================================== */
+
+function supermarche(){
+
+ const g=
+  building(
+   0x43a65c,
+   .82
+  );
+
+ const sign=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .58,
+    .16,
+    .045
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff
+   })
+  );
+
+ sign.position.set(
+  0,
+  .66,
+  -.41
+ );
+
+ const window=
+  new THREE.Mesh(
+   new THREE.BoxGeometry(
+    .6,
+    .27,
+    .03
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x4bbfe2
+   })
+  );
+
+ window.position.set(
+  0,
+  .36,
+  -.41
+ );
+
+ g.add(
+  sign,
+  window
+ );
+
+ return g;
+}
+
+/* =====================================================
+   EAU
+===================================================== */
+
+function chateauEau(){
+
+ const g=
+  new THREE.Group();
+
+ const tank=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .34,
+    .34,
+    .42,
+    16
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0x3d94d0
+   })
+  );
+
+ tank.position.y=1.35;
+
+ const leg1=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .045,
+    .045,
+    1.1,
+    8
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xdddddd
+   })
+  );
+
+ leg1.position.set(
+  -.18,
+  .7,
+  -.18
+ );
+
+ const leg2=
+  leg1.clone();
+
+ leg2.position.x=.18;
+
+ const leg3=
+  leg1.clone();
+
+ leg3.position.z=.18;
+
+ const leg4=
+  leg1.clone();
+
+ leg4.position.set(
+  -.18,
+  .7,
+  .18
+ );
+
+ g.add(
+  tank,
+  leg1,
+  leg2,
+  leg3,
+  leg4
+ );
+
+ return g;
+}
+
+/* =====================================================
+   ÉOLIENNE
+===================================================== */
+
+function eolienne(){
+
+ const g=
+  new THREE.Group();
+
+ const pole=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .045,
+    .075,
+    1.7,
+    10
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xe9e9e9
+   })
+  );
+
+ pole.position.y=.85;
+
+ const hub=
+  new THREE.Mesh(
+   new THREE.SphereGeometry(
+    .1,
+    12,
+    10
+   ),
+   new THREE.MeshStandardMaterial({
+    color:0xffffff
+   })
+  );
+
+ hub.position.y=1.7;
+
+ g.add(
+  pole,
+  hub
+ );
+
+ for(let i=0;i<3;i++){
+
+  const blade=
+   new THREE.Mesh(
+    new THREE.BoxGeometry(
+     .055,
+     .68,
+     .025
+    ),
+    new THREE.MeshStandardMaterial({
+     color:0xffffff
+    })
+   );
+
+  blade.position.y=2;
+
+  blade.rotation.z=
+   i*Math.PI*2/3;
+
+  g.add(blade);
+ }
+
+ g.userData.windmill=true;
+
+ return g;
+}
+
+/* =====================================================
+   ARBRE CONSTRUIT
+===================================================== */
+
+function arbre(type){
+
+ const g=
+  new THREE.Group();
+
+ const trunk=
+  new THREE.Mesh(
+   new THREE.CylinderGeometry(
+    .07,
+    .1,
+    .55,
+    8
+   ),
+   new THREE.MeshStandardMaterial({
+    color:
+     type==="bouleau"
+     ?0xd8d5c9
+     :0x694329
+   })
+  );
+
+ trunk.position.y=.28;
+
+ const crown=
+  new THREE.Mesh(
+   new THREE.SphereGeometry(
+    .38,
+    14,
+    12
+   ),
+   new THREE.MeshStandardMaterial({
+    color:
+     type==="pin"
+     ?0x1d5b34
+     :0x319043
+   })
+  );
+
+ crown.position.y=.7;
+
+ g.add(
+  trunk,
+  crown
+ );
+
+ return g;
+}
+
+/* =====================================================
+   OBJET
+===================================================== */
+
+function objet(type){
+
+ switch(type){
+
+  case"maisonPierre":
+   return maisonPierre();
+
+  case"maisonBois":
+   return maisonBois();
+
+  case"maisonModerne":
+   return maisonModerne();
+
+  case"route":
+   return building(
+    0x41464a,
+    .08
+   );
+
+  case"commerce":
+   return commerce();
+
+  case"usine":
+   return usine();
+
+  case"ecole":
+   return ecole();
+
+  case"pompierPetit":
+   return casernePompiers(false);
+
+  case"pompierGrand":
+   return casernePompiers(true);
+
+  case"policePetit":
+   return police(false);
+
+  case"policeGrand":
+   return police(true);
+
+  case"clinique":
+   return building(
+    0xf3f3f3,
+    .7
+   );
+
+  case"hopital":
+   return hopital();
+
+  case"supermarche":
+   return supermarche();
+
+  case"chateauEau":
+   return chateauEau();
+
+  case"stationPompage":
+   return building(
+    0x3c9bd4,
+    .72
+   );
+
+  case"eolienne":
+   return eolienne();
+
+  case"barrage":
+   return building(
+    0x666d73,
+    .95
+   );
+
+  case"wifiPetit":
+   return building(
+    0x8c70d5,
+    .55
+   );
+
+  case"wifiGrand":
+   return building(
+    0x643cae,
+    .78
+   );
+
+  case"chene":
+   return arbre("chene");
+
+  case"bouleau":
+   return arbre("bouleau");
+
+  case"pin":
+   return arbre("pin");
+
+ }
+
+ return null;
+}
+
+/* =====================================================
+   CHOIX CONSTRUCTION
+===================================================== */
+
+const choix=[
+
+ ["🏠 Maison en pierre","maisonPierre"],
+
+ ["🏡 Maison en bois","maisonBois"],
+
+ ["🏢 Maison moderne","maisonModerne"],
+
+ ["🛣️ Route","route"],
+
+ ["🏪 Commerce","commerce"],
+
+ ["🏭 Usine","usine"],
+
+ ["🏫 École","ecole"],
+
+ ["🚒 Petite caserne","pompierPetit"],
+
+ ["🚒 Grande caserne","pompierGrand"],
+
+ ["👮 Poste de police","policePetit"],
+
+ ["🚓 Commissariat","policeGrand"],
+
+ ["🏥 Clinique","clinique"],
+
+ ["🏥 Hôpital","hopital"],
+
+ ["🛒 Supermarché","supermarche"],
+
+ ["💧 Château d'eau","chateauEau"],
+
+ ["💧 Station de pompage","stationPompage"],
+
+ ["⚡ Éolienne","eolienne"],
+
+ ["⚡ Barrage","barrage"],
+
+ ["📡 Petite antenne Wi-Fi","wifiPetit"],
+
+ ["📡 Grande antenne Wi-Fi","wifiGrand"],
+
+ ["🌳 Chêne","chene"],
+
+ ["🌳 Bouleau","bouleau"],
+
+ ["🌲 Pin","pin"]
+
+];
+
+/* =====================================================
+   SÉLECTION
+===================================================== */
+
+let selectedCell=null;
+
+let menuTimer=null;
+
+let clickLock=false;
+
+/* =====================================================
+   CONSTRUCTION
+===================================================== */
+
+function construire(type,c){
+
+ if(!c){
+
+  message(
+   "❌ Aucune case sélectionnée"
+  );
+
+  return;
+ }
+
+ if(c.userData.type!=="vide"){
+
+  message(
+   "❌ Cette case est déjà occupée !"
+  );
+
+  return;
+ }
+
+ if(
+  c.userData.x>=tailleVille||
+  c.userData.z>=tailleVille
+ ){
+
+  message(
+   "🔒 Zone non débloquée !"
+  );
+
+  return;
+ }
+
+ if(
+  !isFinite(prix[type])
+ ){
+
+  message(
+   "❌ Construction inconnue"
+  );
+
+  return;
+ }
+
+ if(
+  argent<prix[type]
+ ){
+
+  message(
+   "💰 Pas assez d'argent !"
+  );
+
+  return;
+ }
+
+ const besoin=
+  materiaux[type];
+
+ if(besoin){
+
+  for(
+   const mat in besoin
+  ){
+
+   if(
+    ressources[mat]<
+    besoin[mat]
+   ){
+
+    message(
+     "⛏️ Il manque "+
+     besoin[mat]+
+     " "+
+     mat+
+     " !"
+    );
+
+    return;
+   }
+
+  }
+
+  for(
+   const mat in besoin
+  ){
+
+   ressources[mat]-=
+    besoin[mat];
+
+  }
+
+ }
+
+ argent-=prix[type];
+
+ const o=
+  objet(type);
+
+ if(!o){
+
+  argent+=prix[type];
+
+  message(
+   "❌ Erreur de bâtiment"
+  );
+
+  return;
+ }
+
+ o.position.set(
+  c.position.x,
+  0,
+  c.position.z
+ );
+
+ o.traverse(
+  obj=>{
+
+   if(obj.isMesh){
+
+    obj.castShadow=true;
+
+    obj.receiveShadow=true;
+
+   }
+
+  }
+ );
+
+ scene.add(o);
+
+ c.userData.type=
+  type;
+
+ c.userData.objet=
+  o;
+
+ if(
+  type==="maisonPierre"||
+  type==="maisonBois"||
+  type==="maisonModerne"
+ ){
+
+  c.userData.habitants=
+   randomInt(5,10);
+
+  message(
+   "🏠 Maison construite : "+
+   c.userData.habitants+
+   " habitants !"
+  );
+
+ }else{
+
+  message(
+   "🏗️ Construction terminée !"
+  );
+
+ }
+
+ gagnerXPVille(10);
+
+ gagnerXPPass(.5);
+
+ mettreAJour();
+
+ sauvegarderSilencieux();
+
+ fermerMenu();
+}
+
+/* =====================================================
+   MENU CONSTRUCTION
+===================================================== */
+
+function ouvrirMenu(c){
+
+ if(clickLock){
+
+  return;
+ }
+
+ clickLock=true;
+
+ setTimeout(
+  ()=>{
+   clickLock=false;
+  },
+  1000
+ );
+
+ selectedCell=c;
+
+ clearTimeout(menuTimer);
+
+ message(
+  "⏳ Ouverture du menu..."
+ );
+
+ menuTimer=
+  setTimeout(
+   ()=>{
+
+    const menu=
+     id("buildMenu");
+
+    menu.innerHTML="";
+
+    const header=
+     document.createElement(
+      "div"
+     );
+
+    header.id=
+     "buildHeader";
+
+    header.innerHTML=
+     `
+      <span>🏗️ Construire</span>
+      <button
+       class="close"
+       onclick="fermerMenu()">
+       ×
+      </button>
+     `;
+
+    menu.appendChild(header);
+
+    choix.forEach(
+     ([nom,type])=>{
+
+      const b=
+       document.createElement(
+        "button"
+       );
+
+      b.className=
+       "build";
+
+      let mat="";
+
+      if(materiaux[type]){
+
+       mat=
+        Object.entries(
+         materiaux[type]
+        )
+        .map(
+         ([m,n])=>
+          m+
+          " ×"+
+          n
+        )
+        .join(" • ");
+
+      }
+
+      b.innerHTML=
+       nom+
+       ' <span class="price">'+
+       prix[type]+
+       ' €</span>'+
+       "<small>"+
+       (
+        mat
+        ?"🧱 "+mat
+        :"🌿 Aucun matériau"
+       )+
+       "</small>";
+
+      b.onclick=
+       ()=>{
+        construire(
+         type,
+         c
+        );
+       };
+
+      menu.appendChild(b);
+
+     }
+    );
+
+    menu.style.display=
+     "block";
+
+    positionMenu();
+
+   },
+   1000
+  );
+}
+
+/* =====================================================
+   POSITION MENU
+===================================================== */
+
+function positionMenu(){
+
+ if(!selectedCell)
+  return;
+
+ const p=
+  selectedCell.position.clone();
+
+ p.project(camera);
+
+ let x=
+  (p.x*.5+.5)*
+  innerWidth;
+
+ let y=
+  (-p.y*.5+.5)*
+  innerHeight;
+
+ const menu=
+  id("buildMenu");
+
+ x=
+  clamp(
+   x-125,
+   5,
+   innerWidth-275
+  );
+
+ y=
+  clamp(
+   y,
+   75,
+   innerHeight-520
+  );
+
+ menu.style.left=
+  x+"px";
+
+ menu.style.top=
+  y+"px";
+}
+
+/* =====================================================
+   FERMER MENU
+===================================================== */
+
+function fermerMenu(){
+
+ clearTimeout(
+  menuTimer
+ );
+
+ id("buildMenu").style.display=
+  "none";
+
+ selectedCell=null;
+}
+
+/* =====================================================
+   COMPTER
+===================================================== */
+
+function compter(type){
+
+ return cases.filter(
+  c=>c.userData.type===type
+ ).length;
+}
+
+/* =====================================================
+   MAISONS
+===================================================== */
+
+function nombreMaisons(){
+
+ return (
+  compter("maisonPierre")+
+  compter("maisonBois")+
+  compter("maisonModerne")
+ );
+
+}
+
+/* =====================================================
+   POPULATION
+===================================================== */
+
+function calculerPopulation(){
+
+ let total=0;
+
+ cases.forEach(
+  c=>{
+
+   if(
+    c.userData.type===
+    "maisonPierre"||
+    c.userData.type===
+    "maisonBois"||
+    c.userData.type===
+    "maisonModerne"
+   ){
+
+    if(
+     !c.userData.habitants
+    ){
+
+     c.userData.habitants=
+      randomInt(5,10);
+
+    }
+
+    total+=
+     c.userData.habitants;
+
+   }
+
+  }
+ );
+
+ return total;
+}
+
+/* =====================================================
+   MISE À JOUR
+===================================================== */
+
+function mettreAJour(){
+
+ population=
+  calculerPopulation();
+
+ revenuParSeconde=
+  population;
+
+ eauProduite=
+  compter("chateauEau")*5+
+  compter("stationPompage")*10;
+
+ eauDemandee=
+  population;
+
+ electriciteProduite=
+  compter("eolienne")*5+
+  compter("barrage")*10;
+
+ electriciteDemandee=
+  Math.ceil(
+   population/2
+  );
+
+ bonheur=100;
+
+ if(
+  eauProduite<
+  eauDemandee
+ ){
+
+  bonheur-=20;
+
+ }
+
+ if(
+  electriciteProduite<
+  electriciteDemandee
+ ){
+
+  bonheur-=20;
+
+ }
+
+ if(
+  compter("ecole")*10<
+  population
+ ){
+
+  bonheur-=8;
+
+ }
+
+ if(
+  compter("policePetit")+
+  compter("policeGrand")<
+  Math.ceil(
+   population/25
+  )
+ ){
+
+  bonheur-=7;
+
+ }
+
+ if(
+  compter("pompierPetit")+
+  compter("pompierGrand")<
+  Math.ceil(
+   population/30
+  )
+ ){
+
+  bonheur-=5;
+
+ }
+
+ if(
+  compter("clinique")+
+  compter("hopital")<
+  Math.ceil(
+   population/35
+  )
+ ){
+
+  bonheur-=7;
+
+ }
+
+ bonheur+=
+  compter("wifiPetit")*2+
+  compter("wifiGrand")*5;
+
+ bonheur=
+  clamp(
+   Math.round(
+    bonheur
+   ),
+   0,
+   100
+  );
+
+ id("money").textContent=
+  Math.floor(
+   argent
+  ).toLocaleString(
+   "fr-FR"
+  )+
+  " €";
+
+ id("population").textContent=
+  population;
+
+ id("happiness").textContent=
+  bonheur+"%";
+
+ id("water").textContent=
+  eauProduite+
+  "/"+
+  eauDemandee;
+
+ id("electricity").textContent=
+  electriciteProduite+
+  "/"+
+  electriciteDemandee;
+
+ id("income").textContent=
+  "+"+
+  revenuParSeconde+
+  " €/s";
+
+ id("houses").textContent=
+  nombreMaisons();
+
+ id("schools").textContent=
+  compter("ecole");
+
+ id("police").textContent=
+  compter("policePetit")+
+  compter("policeGrand");
+
+ id("fire").textContent=
+  compter("pompierPetit")+
+  compter("pompierGrand");
+
+ id("health").textContent=
+  compter("clinique")+
+  compter("hopital");
+
+ id("shops").textContent=
+  compter("supermarche");
+
+ id("wifi").textContent=
+  compter("wifiPetit")+
+  compter("wifiGrand");
+
+ id("cityName").textContent=
+  "🌱 Ville "+
+  tailleVille+
+  "×"+
+  tailleVille;
+
+ id("cityLevel").textContent=
+  niveauVille;
+
+ mettreAJourCases();
+
+}
+
+/* =====================================================
+   CASES
+===================================================== */
+
+function mettreAJourCases(){
+
+ cases.forEach(
+  c=>{
+
+   const active=
+    c.userData.x<
+    tailleVille&&
+    c.userData.z<
+    tailleVille;
+
+   if(
+    c.userData.type===
+    "vide"
+   ){
+
+    c.material.color.set(
+     active
+     ?0x54d16a
+     :0xd82e2e
+    );
+
+    c.material.opacity=
+     active
+     ?.42
+     :.35;
+
+   }
+
+  }
+ );
+
+}
+
+/* =====================================================
+   AGRANDISSEMENT
+===================================================== */
+
+function agrandirVille(){
+
+ if(
+  tailleVille>=20
+ ){
+
+  message(
+   "🏙️ Ville maximale !"
+  );
+
+  return;
+ }
+
+ const cout=
+  tailleVille*1000;
+
+ if(
+  argent<cout
+ ){
+
+  message(
+   "💰 Il faut "+
+   cout+
+   " € !"
+  );
+
+  return;
+ }
+
+ argent-=cout;
+
+ tailleVille+=5;
+
+ gagnerXPVille(100);
+
+ message(
+  "🗺️ Zone débloquée !"
+ );
+
+ mettreAJour();
+
+ sauvegarderSilencieux();
+
+}
+
+/* =====================================================
+   XP VILLE
+===================================================== */
+
+function xpPourNiveau(n){
+
+ return Math.floor(
+  500*
+  Math.pow(
+   n,
+   1.35
+  )
+ );
+
+}
+
+function gagnerXPVille(n){
+
+ xpVille+=n;
+
+ while(
+  xpVille>=
+  xpPourNiveau(
+   niveauVille
+  )
+ ){
+
+  xpVille-=
+   xpPourNiveau(
+    niveauVille
+   );
+
+  niveauVille++;
+
+  donnerRecompenseNiveau();
+
+  message(
+   "⭐ NIVEAU "+
+   niveauVille+
+   " !"
+  );
+
+ }
+
+ sauvegarderSilencieux();
+
+}
+
+/* =====================================================
+   RÉCOMPENSE
+===================================================== */
+
+function donnerRecompenseNiveau(){
+
+ const rewards=[
+
+  "arbre",
+
+  "arbre",
+
+  "ecole",
+
+  "pompierPetit",
+
+  "policePetit",
+
+  "chateauEau",
+
+  "eolienne",
+
+  "supermarche"
+
+ ];
+
+ const index=
+  (niveauVille-2)%
+  rewards.length;
+
+ const reward=
+  rewards[
+   index
+  ];
+
+ gratuits[reward]++;
+
+}
+
+/* =====================================================
+   PASS
+===================================================== */
+
+function openPass(){
+
+ closeSide();
+
+ const panel=
+  id("passPanel");
+
+ panel.style.display=
+  "block";
+
+ const percent=
+  xpPass/500*100;
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>🎫 PASS DE LA VILLE</h2>
+
+  <button
+   class="close"
+   onclick="closePass()">
+   ×
+  </button>
+
+ </div>
+
+ <p>
+ Le Pass change toutes les
+ <b>2 semaines</b>.
+ </p>
+
+ <b>
+ XP : ${Math.floor(xpPass)}/500
+ </b>
+
+ <div class="xpBar">
+
+  <div
+   class="xpFill"
+   style="width:${percent}%">
+  </div>
+
+ </div>
+
+ <h3>🎁 Récompenses</h3>
+
+ ${[
+ "💰 2 000 €",
+ "🏫 École gratuite",
+ "🌳 3 arbres",
+ "📡 Wi-Fi",
+ "🚒 Caserne",
+ "💧 Château d'eau",
+ "⚡ Éolienne",
+ "🏥 Clinique",
+ "👮 Police",
+ "🛒 Supermarché"
+ ].map(
+  (x,i)=>
+   `<div class="reward">
+    Niveau ${i+1} — ${x}
+   </div>`
+ ).join("")}
+
+ <h3>📋 Quêtes</h3>
+
+ <div class="cardDark">
+  🏗️ Construire 1 bâtiment
+  <b>+15 XP</b>
+ </div>
+
+ <div class="cardDark">
+  💰 Gagner 500 €
+  <b>+20 XP</b>
+ </div>
+
+ <div class="cardDark">
+  🏠 Construire 3 bâtiments
+  <b>+30 XP</b>
+ </div>
+
+ <div class="cardDark">
+  🏠 Construire 5 maisons
+  <b>+50 XP</b>
+ </div>
+
+ <div class="cardDark">
+  ⛏️ Produire 5 ressources
+  <b>+75 XP</b>
+ </div>
+
+ `;
+
+}
+
+function closePass(){
+
+ id("passPanel").style.display=
+  "none";
+
+}
+
+/* =====================================================
+   XP PASS
+===================================================== */
+
+function gagnerXPPass(n){
+
+ xpPass=
+  Math.min(
+   500,
+   xpPass+n
+  );
+
+}
+
+/* =====================================================
+   RESSOURCES
+===================================================== */
+
+function openResources(){
+
+ closeSide();
+
+ const panel=
+  id("panel");
+
+ panel.style.display=
+  "block";
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>📦 Ressources</h2>
+
+  <button
+   class="close"
+   onclick="closePanel()">
+   ×
+  </button>
+
+ </div>
+
+ <div class="resource">
+  <span>🪨 Pierre</span>
+  <b>${ressources.pierre}</b>
+ </div>
+
+ <div class="resource">
+  <span>🟠 Cuivre</span>
+  <b>${ressources.cuivre}</b>
+ </div>
+
+ <div class="resource">
+  <span>⚙️ Fer</span>
+  <b>${ressources.fer}</b>
+ </div>
+
+ <div class="resource">
+  <span>🌾 Céréales</span>
+  <b>${ressources.cereales}</b>
+ </div>
+
+ <div class="resource">
+  <span>🥛 Lait</span>
+  <b>${ressources.lait}</b>
+ </div>
+
+ <div class="resource">
+  <span>🥕 Légumes</span>
+  <b>${ressources.legumes}</b>
+ </div>
+
+ `;
+
+}
+
+/* =====================================================
+   MINE
+===================================================== */
+
+function openMine(){
+
+ closeSide();
+
+ ouvrirProduction(
+  "mine"
+ );
+
+}
+
+/* =====================================================
+   FERME
+===================================================== */
+
+function openFarm(){
+
+ closeSide();
+
+ ouvrirProduction(
+  "ferme"
+ );
+
+}
+
+/* =====================================================
+   MENU PRODUCTION
+===================================================== */
+
+function ouvrirProduction(type){
+
+ const panel=
+  id("panel");
+
+ panel.style.display=
+  "block";
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>
+   ${
+    type==="mine"
+    ?"⛏️ MINE"
+    :"🌾 FERME"
+   }
+  </h2>
+
+  <button
+   class="close"
+   onclick="closePanel()">
+   ×
+  </button>
+
+ </div>
+
+ <div class="good">
+  ${productionSlots[type].length}
+  emplacement(s) disponibles.
+  Les productions supplémentaires
+  sont automatiquement placées dans
+  la file.
+ </div>
+
+ <div id="productionList"></div>
+
+ <h3>📋 File d'attente</h3>
+
+ <div id="queueList"></div>
+
+ <div id="slotShop"></div>
+
+ `;
+
+ afficherProduction(
+  type
+ );
+
+}
+
+/* =====================================================
+   AFFICHER PRODUCTION
+===================================================== */
+
+function afficherProduction(type){
+
+ const list=
+  id("productionList");
+
+ list.innerHTML="";
+
+ productionSlots[type].forEach(
+  (slot,i)=>{
+
+   const card=
+    document.createElement(
+     "div"
+    );
+
+   card.className=
+    "productionCard";
+
+   const current=
+    slot.current;
+
+   if(current){
+
+    const p=
+     productions[type][
+      current.index
+     ];
+
+    const elapsed=
+     Date.now()-
+     current.start;
+
+    const percent=
+     clamp(
+      elapsed/
+      p.temps*
+      100,
+      0,
+      100
+     );
+
+    card.innerHTML=`
+
+     <div class="productionTitle">
+      🟢 Emplacement ${i+1}
+     </div>
+
+     <div class="productionStatus">
+      ${p.nom} en production
+     </div>
+
+     <div class="progress">
+      <div
+       class="progressFill"
+       style="width:${percent}%">
+      </div>
+     </div>
+
+     <div class="productionStatus">
+      ⏱️
+      ${Math.max(
+       0,
+       Math.ceil(
+        (p.temps-elapsed)/
+        1000
+       )
+      )}
+      seconde(s)
+     </div>
+
+    `;
+
+   }else{
+
+    card.innerHTML=`
+
+     <div class="productionTitle">
+      ⚪ Emplacement ${i+1}
+     </div>
+
+     <div class="productionStatus">
+      Libre
+     </div>
+
+     <select
+      id="${type}Select${i}"
+      style="
+       width:100%;
+       padding:9px;
+       margin-top:8px;
+       border-radius:9px;
+       border:1px solid #ccd5da;
+      ">
+
+      ${productions[type]
+       .map(
+        (p,index)=>
+        `<option value="${index}">
+         ${p.nom}
+         — ${p.temps/1000}s
+        </option>`
+       )
+       .join("")
+      }
+
+     </select>
+
+     <button
+      class="productionButton"
+      onclick="
+       lancerProductionDirecte(
+        '${type}',
+        ${i}
+       )
+      ">
+      ▶ Produire
+     </button>
+
+    `;
+
+   }
+
+   list.appendChild(
+    card
+   );
+
+  }
+ );
+
+/* =====================================================
+   FILE
+===================================================== */
+
+ const queue=
+  id("queueList");
+
+ queue.innerHTML="";
+
+ if(
+  productionQueues[type].length===0
+ ){
+
+  queue.innerHTML=
+   `<div class="empty">
+    La file est vide.
+   </div>`;
+
+ }else{
+
+  productionQueues[type]
+   .forEach(
+    (item,index)=>{
+
+     const p=
+      productions[type][
+       item.index
+      ];
+
+     const div=
+      document.createElement(
+       "div"
+      );
+
+     div.className=
+      "queueItem";
+
+     div.innerHTML=`
+
+      <span class="queueNumber">
+       ${index+1}
+      </span>
+
+      <span>
+       ${p.nom}
+      </span>
+
+      <span>
+       ${p.temps/1000}s
+      </span>
+
+      <button
+       class="queueRemove"
+       onclick="
+        supprimerQueue(
+         '${type}',
+         ${index}
+        )
+       ">
+       ×
+      </button>
+
+     `;
+
+     queue.appendChild(
+      div
+     );
+
+    }
+   );
+
+ }
+
+ /* =====================================================
+    ACHAT EMPLACEMENTS
+ ===================================================== */
+
+ const shop=
+  id("slotShop");
+
+ const slots=
+  productionSlots[type].length;
+
+ if(
+  slots<
+  productionMaxSlots[type]
+ ){
+
+  const cout=
+   2500*
+   slots;
+
+  shop.innerHTML=`
+
+   <button
+    class="slotBuy"
+    onclick="
+     acheterEmplacement(
+      '${type}'
+     )
+    ">
+    ➕ Acheter un emplacement —
+    ${cout.toLocaleString(
+     "fr-FR"
+    )} €
+   </button>
+
+  `;
+
+ }else{
+
+  shop.innerHTML=
+   `<div class="good">
+    🎉 Nombre maximum
+    d'emplacements atteint !
+   </div>`;
+
+ }
+
+}
+
+/* =====================================================
+   PRODUCTION DIRECTE
+===================================================== */
+
+function lancerProductionDirecte(
+ type,
+ slotIndex
+){
+
+ const select=
+  id(
+   type+
+   "Select"+
+   slotIndex
+  );
+
+ if(!select)
+  return;
+
+ const index=
+  Number(
+   select.value
+  );
+
+ if(
+  productionSlots[type][
+   slotIndex
+  ].current
+ ){
+
+  message(
+   "⏳ Emplacement occupé !"
+  );
+
+  return;
+ }
+
+ demarrerProduction(
+  type,
+  slotIndex,
+  index
+ );
+
+ afficherProduction(
+  type
+ );
+
+}
+
+/* =====================================================
+   DÉMARRER PRODUCTION
+===================================================== */
+
+function demarrerProduction(
+ type,
+ slotIndex,
+ productionIndex
+){
+
+ const slot=
+  productionSlots[type][
+   slotIndex
+  ];
+
+ slot.current={
+
+  index:
+   productionIndex,
+
+  start:
+   Date.now()
+
+ };
+
+ message(
+  "⚙️ Production lancée !"
+ );
+
+}
+
+/* =====================================================
+   FIN PRODUCTION
+===================================================== */
+
+function terminerProduction(
+ type,
+ slotIndex
+){
+
+ const slot=
+  productionSlots[type][
+   slotIndex
+  ];
+
+ if(!slot.current)
+  return;
+
+ const index=
+  slot.current.index;
+
+ const p=
+  productions[type][index];
+
+ ressources[p.type]++;
+
+ slot.current=null;
+
+ gagnerXPVille(15);
+
+ gagnerXPPass(2);
+
+ message(
+  "✅ "+
+  p.nom+
+  " terminé !"
+ );
+
+ /* Démarre automatiquement
+    la prochaine production */
+
+ demarrerProchaineProduction(
+  type,
+  slotIndex
+ );
+
+ mettreAJour();
+
+ sauvegarderSilencieux();
+
+ if(
+  id("panel").style.display===
+  "block"
+ ){
+
+  const text=
+   id("panel").innerText;
+
+  if(
+   text.includes(
+    type==="mine"
+    ?"MINE"
+    :"FERME"
+   )
+  ){
+
+   afficherProduction(
+    type
+   );
+
+  }
+
+ }
+
+}
+
+/* =====================================================
+   PROCHAINE PRODUCTION
+===================================================== */
+
+function demarrerProchaineProduction(
+ type,
+ slotIndex
+){
+
+ const queue=
+  productionQueues[type];
+
+ if(
+  queue.length===0
+ )
+  return;
+
+ const next=
+  queue.shift();
+
+ demarrerProduction(
+  type,
+  slotIndex,
+  next.index
+ );
+
+ message(
+  "🔄 Production suivante lancée !"
+ );
+
+}
+
+/* =====================================================
+   LANCER AVEC FILE
+===================================================== */
+
+function ajouterProductionFile(
+ type,
+ productionIndex
+){
+
+ const libre=
+  productionSlots[type]
+   .findIndex(
+    slot=>!slot.current
+   );
+
+ if(libre!==-1){
+
+  demarrerProduction(
+   type,
+   libre,
+   productionIndex
+  );
+
+ }else{
+
+  productionQueues[type].push({
+
+   index:
+    productionIndex,
+
+   id:
+    Date.now()+
+    Math.random()
+
+  });
+
+  message(
+   "📋 Ajouté à la file !"
+  );
+
+ }
+
+ afficherProduction(
+  type
+ );
+
+ sauvegarderSilencieux();
+
+}
+
+/* =====================================================
+   SUPPRIMER FILE
+===================================================== */
+
+function supprimerQueue(
+ type,
+ index
+){
+
+ productionQueues[type].splice(
+  index,
+  1
+ );
+
+ afficherProduction(
+  type
+ );
+
+ sauvegarderSilencieux();
+
+}
+
+/* =====================================================
+   ACHETER EMPLACEMENT
+===================================================== */
+
+function acheterEmplacement(
+ type
+){
+
+ const slots=
+  productionSlots[type].length;
+
+ if(
+  slots>=
+  productionMaxSlots[type]
+ ){
+
+  message(
+   "❌ Maximum atteint !"
+  );
+
+  return;
+ }
+
+ const cout=
+  2500*slots;
+
+ if(
+  argent<cout
+ ){
+
+  message(
+   "💰 Il faut "+
+   cout+
+   " € !"
+  );
+
+  return;
+ }
+
+ argent-=cout;
+
+ productionSlots[type].push({
+
+  busy:false,
+
+  current:null
+
+ });
+
+ message(
+  "➕ Nouvel emplacement acheté !"
+ );
+
+ mettreAJour();
+
+ sauvegarderSilencieux();
+
+ afficherProduction(
+  type
+ );
+
+}
+
+/* =====================================================
+   TICK PRODUCTION
+===================================================== */
+
+setInterval(
+ ()=>{
+
+  ["mine","ferme"]
+   .forEach(
+    type=>{
+
+     productionSlots[type]
+      .forEach(
+       (slot,index)=>{
+
+        if(
+         !slot.current
+        ){
+
+         demarrerProchaineProduction(
+          type,
+          index
+         );
+
+         return;
+        }
+
+        const p=
+         productions[type][
+          slot.current.index
+         ];
+
+        const elapsed=
+         Date.now()-
+         slot.current.start;
+
+        if(
+         elapsed>=p.temps
+        ){
+
+         terminerProduction(
+          type,
+          index
+         );
+
+        }
+
+       }
+      );
+
+    }
+   );
+
+ },
+ 250
+);
+
+/* =====================================================
+   SUPER MARCHÉS
+===================================================== */
+
+setInterval(
+ ()=>{
+
+  const shops=
+   compter(
+    "supermarche"
+   );
+
+  if(
+   shops<=0
+  )
+   return;
+
+  const besoins=
+   shops;
+
+  if(
+   ressources.cereales>=besoins&&
+   ressources.lait>=besoins&&
+   ressources.legumes>=besoins
+  ){
+
+   ressources.cereales-=
+    besoins;
+
+   ressources.lait-=
+    besoins;
+
+   ressources.legumes-=
+    besoins;
+
+   argent+=
+    shops*35;
+
+   gagnerXPVille(
+    shops*5
+   );
+
+   message(
+    "🛒 Supermarchés réapprovisionnés !"
+   );
+
+  }else{
+
+   bonheur=
+    Math.max(
+     0,
+     bonheur-3
+    );
+
+   message(
+    "⚠️ Les magasins manquent de produits !"
+   );
+
+  }
+
+  mettreAJour();
+
+  sauvegarderSilencieux();
+
+ },
+ 30000
+);
+
+/* =====================================================
+   REVENUS
+   1 € PAR HABITANT PAR SECONDE
+===================================================== */
+
+setInterval(
+ ()=>{
+
+  if(
+   population>0
+  ){
+
+   argent+=
+    population;
+
+   gagnerXPPass(
+    .1
+   );
+
+  }
+
+  /* Wi-Fi */
+
+  argent+=
+   compter(
+    "wifiPetit"
+   )*
+   25/
+   (24*60*60);
+
+  argent+=
+   compter(
+    "wifiGrand"
+   )*
+   50/
+   (24*60*60);
+
+  mettreAJour();
+
+  sauvegarderSilencieux();
+
+ },
+ 1000
+);
+
+/* =====================================================
+   RAYCAST
+===================================================== */
+
+const raycaster=
+ new THREE.Raycaster();
+
+const mouse=
+ new THREE.Vector2();
+
+function toucher(
+ x,
+ y
+){
+
+ mouse.x=
+  x/
+  innerWidth*
+  2-
+  1;
+
+ mouse.y=
+  -(y/
+  innerHeight)*
+  2+
+  1;
+
+ raycaster.setFromCamera(
+  mouse,
+  camera
+ );
+
+ const hit=
+  raycaster.intersectObjects(
+   cases,
+   false
+  );
+
+ if(
+  hit.length
+ ){
+
+  const c=
+   hit[0].object;
+
+  if(
+   c.userData.x<
+   tailleVille&&
+   c.userData.z<
+   tailleVille
+  ){
+
+   ouvrirMenu(c);
+
+  }else{
+
+   message(
+    "🟥 Zone non débloquée !"
+   );
+
+  }
+
+ }
+
+}
+
+/* =====================================================
+   CAMÉRA
+===================================================== */
+
+function actualiserCamera(){
+
+ camera.position.x=
+  Math.sin(
+   cameraAngle
+  )*
+  cameraDistance;
+
+ camera.position.z=
+  Math.cos(
+   cameraAngle
+  )*
+  cameraDistance;
+
+ camera.position.y=
+  cameraHeight+
+  cameraDistance*
+  .25;
+
+ camera.lookAt(
+  0,
+  0,
+  0
+ );
+
+ if(
+  id("buildMenu").style.display===
+  "block"
+ ){
+
+  positionMenu();
+
+ }
+
+}
+
+/* =====================================================
+   ZOOM
+===================================================== */
+
+function zoom(v){
+
+ cameraDistance=
+  clamp(
+   cameraDistance+v,
+   7,
+   32
+  );
+
+ actualiserCamera();
+
+}
+
+id("zoomIn").onclick=
+ ()=>zoom(-2);
+
+id("zoomOut").onclick=
+ ()=>zoom(2);
+
+id("expand").onclick=
+ agrandirVille;
+
+id("pass").onclick=
+ openPass;
+
+id("menuBtn").onclick=
+ toggleSide;
+
+id("save").onclick=
+ saveGame;
+
+/* =====================================================
+   GESTION TOUCH
+===================================================== */
+
+let lastX=0;
+
+let lastY=0;
+
+let moving=false;
+
+let twoFinger=false;
+
+renderer.domElement.addEventListener(
+ "touchstart",
+ e=>{
+
+  if(
+   e.touches.length===1
+  ){
+
+   lastX=
+    e.touches[0].clientX;
+
+   lastY=
+    e.touches[0].clientY;
+
+   moving=false;
+
+   twoFinger=false;
+
+  }
+
+  if(
+   e.touches.length>=2
+  ){
+
+   twoFinger=true;
+
+   moving=true;
+
+  }
+
+ },
+ {
+  passive:false
+ }
+);
+
+/* =====================================================
+   TOUCH MOVE
+===================================================== */
+
+renderer.domElement.addEventListener(
+ "touchmove",
+ e=>{
+
+  e.preventDefault();
+
+  if(
+   e.touches.length>=2
+  ){
+
+   const x=
+    (
+     e.touches[0].clientX+
+     e.touches[1].clientX
+    )/2;
+
+   const y=
+    (
+     e.touches[0].clientY+
+     e.touches[1].clientY
+    )/2;
+
+   const dx=
+    x-lastX;
+
+   const dy=
+    y-lastY;
+
+   cameraAngle-=
+    dx*.006;
+
+   cameraHeight=
+    clamp(
+     cameraHeight+
+     dy*.03,
+     4,
+     18
+    );
+
+   lastX=x;
+
+   lastY=y;
+
+   actualiserCamera();
+
+   return;
+
+  }
+
+  if(
+   e.touches.length===1
+  ){
+
+   const x=
+    e.touches[0].clientX;
+
+   const y=
+    e.touches[0].clientY;
+
+   const dx=
+    x-lastX;
+
+   const dy=
+    y-lastY;
+
+   if(
+    Math.abs(dx)>5||
+    Math.abs(dy)>5
+   ){
+
+    moving=true;
+
+   }
+
+   cameraAngle-=
+    dx*.008;
+
+   cameraHeight=
+    clamp(
+     cameraHeight+
+     dy*.025,
+     4,
+     18
+    );
+
+   lastX=x;
+
+   lastY=y;
+
+   actualiserCamera();
+
+  }
+
+ },
+ {
+  passive:false
+ }
+);
+
+/* =====================================================
+   TOUCH END
+===================================================== */
+
+renderer.domElement.addEventListener(
+ "touchend",
+ e=>{
+
+  if(
+   !moving&&
+   !twoFinger&&
+   e.changedTouches.length
+  ){
+
+   const t=
+    e.changedTouches[0];
+
+   toucher(
+    t.clientX,
+    t.clientY
+   );
+
+  }
+
+ },
+ {
+  passive:false
+ }
+);
+
+/* =====================================================
+   CLIC PC
+===================================================== */
+
+renderer.domElement.addEventListener(
+ "click",
+ e=>{
+
+  toucher(
+   e.clientX,
+   e.clientY
+  );
+
+ }
+);
+
+/* =====================================================
+   MENU
+===================================================== */
+
+function toggleSide(){
+
+ id("side")
+  .classList
+  .toggle("open");
+
+}
+
+function closeSide(){
+
+ id("side")
+  .classList
+  .remove("open");
+
+}
+
+/* =====================================================
+   PANELS
+===================================================== */
+
+function closePanel(){
+
+ id("panel").style.display=
+  "none";
+
+}
+
+function closeFree(){
+
+ id("freePanel").style.display=
+  "none";
+
+}
+
+/* =====================================================
+   BÂTIMENTS GRATUITS
+===================================================== */
+
+function openFree(){
+
+ closeSide();
+
+ const panel=
+  id("freePanel");
+
+ panel.style.display=
+  "block";
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>🎁 Bâtiments gratuits</h2>
+
+  <button
+   class="close"
+   onclick="closeFree()">
+   ×
+  </button>
+
+ </div>
+
+ <p>
+ Voici toutes tes récompenses
+ disponibles.
+ </p>
+
+ ${Object.entries(
+  gratuits
+ ).map(
+  ([nom,n])=>
+   `<div class="card">
+    <b>${n}</b> × ${nom}
+   </div>`
+ ).join("")}
+
+ `;
+
+}
+
+/* =====================================================
+   NIVEAU VILLE
+===================================================== */
+
+function openCityLevel(){
+
+ closeSide();
+
+ const panel=
+  id("panel");
+
+ panel.style.display=
+  "block";
+
+ const suivant=
+  xpPourNiveau(
+   niveauVille
+  );
+
+ const percent=
+  xpVille/
+  suivant*
+  100;
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>⭐ Niveau de ville</h2>
+
+  <button
+   class="close"
+   onclick="closePanel()">
+   ×
+  </button>
+
+ </div>
+
+ <div class="levelBox">
+
+  <h3>
+   Niveau ${niveauVille}
+  </h3>
+
+  <b>
+   ${Math.floor(xpVille)}
+   /
+   ${suivant}
+   XP
+  </b>
+
+  <div class="progress">
+
+   <div
+    class="progressFill"
+    style="width:${percent}%">
+   </div>
+
+  </div>
+
+ </div>
+
+ <div class="card">
+
+  🗺️ Taille :
+  <b>
+   ${tailleVille}×${tailleVille}
+  </b>
+
+ </div>
+
+ <div class="card">
+
+  👥 Population :
+  <b>
+   ${population}
+  </b>
+
+ </div>
+
+ <div class="card">
+
+  🏠 Maisons :
+  <b>
+   ${nombreMaisons()}
+  </b>
+
+ </div>
+
+ `;
+
+}
+
+/* =====================================================
+   STATISTIQUES
+===================================================== */
+
+function openStatistics(){
+
+ closeSide();
+
+ const panel=
+  id("panel");
+
+ panel.style.display=
+  "block";
+
+ panel.innerHTML=`
+
+ <div class="panelHeader">
+
+  <h2>📊 Statistiques</h2>
+
+  <button
+   class="close"
+   onclick="closePanel()">
+   ×
+  </button>
+
+ </div>
+
+ <div class="card">
+  💰 Argent :
+  <b>
+   ${Math.floor(
+    argent
+   ).toLocaleString(
+    "fr-FR"
+   )} €
+  </b>
+ </div>
+
+ <div class="card">
+  👥 Habitants :
+  <b>
+   ${population}
+  </b>
+ </div>
+
+ <div class="card">
+  💰 Revenus :
+  <b>
+   ${revenuParSeconde} €/s
+  </b>
+ </div>
+
+ <div class="card">
+  😊 Bonheur :
+  <b>
+   ${bonheur}%
+  </b>
+ </div>
+
+ <div class="card">
+  🏠 Maisons :
+  <b>
+   ${nombreMaisons()}
+  </b>
+ </div>
+
+ <div class="card">
+  🏗️ Bâtiments :
+  <b>
+   ${
+    cases.filter(
+     c=>c.userData.type!=="vide"
+    ).length
+   }
+  </b>
+ </div>
+
+ `;
+
+}
+
+/* =====================================================
+   SAUVEGARDE
+===================================================== */
+
+function saveGame(){
+
+ sauvegarder();
+
+ message(
+  "💾 Ville sauvegardée !"
+ );
+
+}
+
+/* =====================================================
+   SAUVEGARDE SILENCIEUSE
+===================================================== */
+
+function sauvegarderSilencieux(){
+
+ const data={
+
+  version:2,
+
+  argent:
+
+   argent,
+
+  tailleVille:
+
+   tailleVille,
+
+  xpPass:
+
+   xpPass,
+
+  debutPass:
+
+   debutPass,
+
+  xpVille:
+
+   xpVille,
+
+  niveauVille:
+
+   niveauVille,
+
+  ressources:
+
+   ressources,
+
+  gratuits:
+
+   gratuits,
+
+  productionSlots:{
+
+   mine:
+    productionSlots.mine
+     .map(
+      s=>({
+       current:s.current
+        ?{
+         index:
+          s.current.index,
+         start:
+          s.current.start
+        }
+        :null
+      })
+     ),
+
+   ferme:
+    productionSlots.ferme
+     .map(
+      s=>({
+       current:s.current
+        ?{
+         index:
+          s.current.index,
+         start:
+          s.current.start
+        }
+        :null
+      })
+     )
+
+  },
+
+  productionQueues:{
+
+   mine:
+    productionQueues.mine,
+
+   ferme:
+    productionQueues.ferme
+
+  },
+
+  cases:
+   cases.map(
+    c=>({
+
+     x:
+      c.userData.x,
+
+     z:
+      c.userData.z,
+
+     type:
+      c.userData.type,
+
+     habitants:
+      c.userData.habitants||0
+
+    })
+   )
+
+ };
+
+ localStorage.setItem(
+  "maVilleUltimate2",
+  JSON.stringify(data)
+ );
+
+}
+
+/* =====================================================
+   CHARGEMENT
+===================================================== */
+
+function charger(){
+
+ const txt=
+  localStorage.getItem(
+   "maVilleUltimate2"
+  );
+
+ if(!txt)
+  return;
+
+ try{
+
+  const d=
+   JSON.parse(txt);
+
+  argent=
+   d.argent??
+   10000;
+
+  tailleVille=
+   d.tailleVille??
+   5;
+
+  xpPass=
+   d.xpPass??
+   0;
+
+  debutPass=
+   d.debutPass??
+   Date.now();
+
+  xpVille=
+   d.xpVille??
+   0;
+
+  niveauVille=
+   d.niveauVille??
+   1;
+
+  if(d.ressources){
+
+   Object.assign(
+    ressources,
+    d.ressources
+   );
+
+  }
+
+  if(d.gratuits){
+
+   Object.assign(
+    gratuits,
+    d.gratuits
+   );
+
+  }
+
+  /* cases */
+
+  if(d.cases){
+
+   d.cases.forEach(
+    data=>{
+
+     const c=
+      cases.find(
+       x=>
+        x.userData.x===
+        data.x&&
+        x.userData.z===
+        data.z
+      );
+
+     if(
+      c&&
+      data.type!=="vide"
+     ){
+
+      const o=
+       objet(
+        data.type
+       );
+
+      if(o){
+
+       o.position.set(
+        c.position.x,
+        0,
+        c.position.z
+       );
+
+       o.traverse(
+        obj=>{
+
+         if(
+          obj.isMesh
+         ){
+
+          obj.castShadow=true;
+
+          obj.receiveShadow=true;
+
+         }
+
+        }
+       );
+
+       scene.add(o);
+
+       c.userData.type=
+        data.type;
+
+       c.userData.objet=
+        o;
+
+       c.userData.habitants=
+        data.habitants||
+        (
+         data.type.includes(
+          "maison"
+         )
+         ?randomInt(5,10)
+         :0
+        );
+
+      }
+
+     }
+
+    }
+   );
+
+  }
+
+  /* production slots */
+
+  if(
+   d.productionSlots
+  ){
+
+   ["mine","ferme"]
+    .forEach(
+     type=>{
+
+      if(
+       d.productionSlots[type]
+      ){
+
+       d.productionSlots[type]
+        .forEach(
+         (saved,i)=>{
+
+          if(
+           productionSlots[type][i]&&
+           saved.current
+          ){
+
+           productionSlots[type][i]
+            .current=
+             saved.current;
+
+          }
+
+         }
+        );
+
+      }
+
+     }
+    );
+
+  }
+
+  /* files */
+
+  if(
+   d.productionQueues
+  ){
+
+   ["mine","ferme"]
+    .forEach(
+     type=>{
+
+      if(
+       Array.isArray(
+        d.productionQueues[type]
+       )
+      ){
+
+       productionQueues[type]=
+        d.productionQueues[type];
+
+      }
+
+     }
+    );
+
+  }
+
+  message(
+   "💾 Ville chargée !"
+  );
+
+ }catch(e){
+
+  console.error(
+   "Erreur de chargement",
+   e
+  );
+
+  message(
+   "⚠️ Sauvegarde incompatible"
+  );
+
+ }
+
+}
+
+/* =====================================================
+   NOUVELLE VILLE
+===================================================== */
+
+function newCity(){
+
+ const ok=
+  confirm(
+   "⚠️ Créer une nouvelle ville ?\n\n"+
+   "Toutes les données actuelles seront supprimées."
+  );
+
+ if(!ok)
+  return;
+
+ localStorage.removeItem(
+  "maVilleUltimate2"
+ );
+
+ location.reload();
+
+}
+
+/* =====================================================
+   PASS 14 JOURS
+===================================================== */
+
+function verifierPass(){
+
+ const duree=
+  14*
+  24*
+  60*
+  60*
+  1000;
+
+ if(
+  Date.now()-
+  debutPass>=
+  duree
+ ){
+
+  debutPass=
+   Date.now();
+
+  xpPass=0;
+
+  message(
+   "🎫 Nouveau Pass disponible !"
+  );
+
+  sauvegarderSilencieux();
+
+ }
+
+}
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+let messageTimer;
+
+function message(txt){
+
+ const el=
+  id("message");
+
+ el.textContent=
+  txt;
+
+ el.classList.add(
+  "show"
+ );
+
+ clearTimeout(
+  messageTimer
+ );
+
+ messageTimer=
+  setTimeout(
+   ()=>{
+
+    el.classList.remove(
+     "show"
+    );
+
+   },
+   1800
+  );
+
+}
+
+/* =====================================================
+   ANIMATION ÉOLIENNES
+===================================================== */
+
+function animerEoliennes(){
+
+ scene.traverse(
+  obj=>{
+
+   if(
+    obj.userData&&
+    obj.userData.windmill
+   ){
+
+    obj.children.forEach(
+     child=>{
+
+      if(
+       child.geometry&&
+       child.geometry.type===
+       "BoxGeometry"
+      ){
+
+       child.rotation.z+=
+        .015;
+
+      }
+
+     }
+    );
+
+   }
+
+  }
+ );
+
+}
+
+/* =====================================================
+   RESIZE
+===================================================== */
+
+addEventListener(
+ "resize",
+ ()=>{
+
+  camera.aspect=
+   innerWidth/
+   innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+   innerWidth,
+   innerHeight
+  );
+
+  actualiserCamera();
+
+ }
+);
+
+/* =====================================================
+   ANIMATION PRINCIPALE
+===================================================== */
+
+function animation(){
+
+ requestAnimationFrame(
+  animation
+ );
+
+ animerEoliennes();
+
+ renderer.render(
+  scene,
+  camera
+ );
+
+}
+
+/* =====================================================
+   DÉMARRAGE
+===================================================== */
+
+charger();
+
+verifierPass();
+
+mettreAJour();
+
+actualiserCamera();
+
+animation();
+
+message(
+ "👆 Clique sur une case verte !"
+);
+
+</script>
+
+</body>
+  </html>
